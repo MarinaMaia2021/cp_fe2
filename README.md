@@ -1,7 +1,7 @@
-# TC PRNN with crystal-plasticity points
+# TC PRNN with crystal-plasticity points (CP-PRNN)
 
 A thermodynamically consistent physically recurrent neural network (TC PRNN) whose material layer holds *k*
-crystal-plasticity points. It is trained to reproduce the homogenised stress of a polycrystalline RVE of
+crystal-plasticity points, named CP-PRNN. It is trained to reproduce the homogenised stress of a polycrystalline RVE of
 304 steel (8 grains or 100 grains). The orientations of the points come from clustering the RVE's grains.
 The decoder weights are either fixed at the clusters' volume fractions or trained.
 
@@ -28,7 +28,6 @@ code/
   ── network, data and evaluation (refactored) ─────────────────────────────────────────────────
   settings.py                 folders, file names and the settings of the two RVEs
   pro_file.py                 reads the .pro settings files for every script
-  upgrade_old_layout.py       moves paths of the earlier package layout into the data-set layout
   strain_paths.py             random strain paths, one RVE run per path, reading and writing path files
   generate_data.py            training / validation / test sets of an RVE (parallel RVE runs)
   clustering.py               k-medoids clustering of grain orientations -> <rve>/clusters.npz
