@@ -1,0 +1,22 @@
+{
+ "rve": "rve100",
+ "k": 16,
+ "key": 3,
+ "study": "train20_val5",
+ "loading": "gp",
+ "data_name": "standard",
+ "n_train": 20,
+ "n_val": 5,
+ "decoder": "fixed",
+ "encoder": "3x3",
+ "lr": 0.001,
+ "batch_size": 2,
+ "interval": 10,
+ "patience": 40,
+ "epochs": 131,
+ "seconds": 248.3,
+ "best_val": 0.001390397461778549,
+ "stopped": "early stopping",
+ "final_decoder_weights": null,
+ "pro_file": "rve100_train20_val5_K16_key3.pro"
+}

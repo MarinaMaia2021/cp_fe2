@@ -21,7 +21,8 @@ acting on the reduced dofs:
 The reduced dofs are the periodic root nodes, minus corner 0 (at the origin), which is
 fixed to remove the rigid translation. Each slave surface then follows its master
 surface plus the corner displacement given by H_bar. Which H_bar components are
-prescribed, and so how rigid rotation is removed, is decided by the caller.
+prescribed, and so how rigid rotation is removed, is decided by the caller: see
+single_point_gp.py for the corner conditions, where H_bar is lower triangular.
 """
 
 import os
@@ -38,18 +39,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 IDENTITY_9 = np.eye(3).ravel()
 
 
-def read_tess_quaternions(tess_file):
-    """Grain orientations from the *ori section of a Neper .tess file."""
-    with open(tess_file) as f:
-        lines = f.readlines()
-    start = next(i for i, line in enumerate(lines) if line.strip() == "*ori")
-    assert "quaternion" in lines[start + 1], "expected quaternion descriptor"
-    quats = []
-    for line in lines[start + 2:]:
-        if line.lstrip().startswith("*"):
-            break
-        quats.append([float(v) for v in line.split()])
-    return np.array(quats)
+read_tess_quaternions = cp_model.read_tess_quaternions   # kept here for older imports
 
 
 def read_msh_periodicity(msh_file):
@@ -177,17 +167,15 @@ class Micromodel:
     def _setup_material(self, grains, quats, slip_sys_file):
         schmid = cp_model.schmid_tensors(slip_sys_file)
         n_slip = schmid.shape[0]
-        self.params = CPParams(q=np.ones((n_slip, n_slip)))   # latent hardening r = 1
+        self.params = cp_model.default_params(n_slip)        # same parameters as models_304steel.py
         C_rot, schmid_rot = cp_model.rotated_tensors(cp_model.rotation_matrices(quats), cp_model.cubic_stiffness(), schmid)
         self.C_cells = C_rot[grains]
         self.schmid_cells = schmid_rot[grains]
         self.n_slip = n_slip
 
     def initial_history(self):
-        return {"Fp_inv": np.tile(np.eye(3), (self.n_cells, 1, 1)),
-                "g": np.full((self.n_cells, self.n_slip), cp_model.GSS_INITIAL),
-                "slip": np.zeros((self.n_cells, self.n_slip)),
-                "S": np.zeros((self.n_cells, 3, 3))}
+        h = cp_model.initial_history((self.n_cells,), self.n_slip)
+        return {k: np.array(v) for k, v in h._asdict().items()}
 
     # --------------------------------------------------------------------
     # Micro problem
@@ -196,6 +184,7 @@ class Micromodel:
     def _update(self, w):
         """Constitutive update at fluctuation w. Returns (ok, residual vector)."""
         H = self.H_bar + (self.G @ w).reshape(self.n_cells, 3, 3)
+        self.H_cells = H
 
         ok = self._constitutive(H, self.S_guess)
         if not ok and self.S_guess.any():
@@ -287,7 +276,9 @@ class Micromodel:
         """
         Solves the RVE for a macro displacement gradient H_bar (3x3) and a committed
         history. Returns (converged, P_bar (3x3), A_bar (9x9), w, new_history).
-        After convergence, self.dw_dH holds the sensitivities dw/dH_bar, which give a
+        After convergence, self.sigma_bar holds the volume average of the local Cauchy
+        stresses (as problem.py computes it), self.sigma_local the Cauchy stress of each
+        micro tet, and self.dw_dH holds the sensitivities dw/dH_bar, which give a
         first-order prediction of w for a nearby H_bar.
         """
         self.H_bar = np.asarray(H_bar, dtype=np.float64).reshape(1, 3, 3)
@@ -300,6 +291,7 @@ class Micromodel:
         if not converged:
             return False, np.zeros((3, 3)), np.zeros((9, 9)), w0, history
 
+        self.sigma_bar = self.compute_cauchy()
         return True, self.compute_stress(), self.compute_tangent(), w, self.new_history
 
     def total_displacement(self, H_bar, w):
@@ -310,7 +302,17 @@ class Micromodel:
         return self.points @ np.asarray(H_bar).T + w_nodes
 
     def compute_stress(self):
+        """Volume average of the local first Piola-Kirchhoff stress (used by the macro problem)."""
         return (self.volumes[:, None, None] * self.P).sum(axis=0) / self.vol
+
+    def compute_cauchy(self):
+        """
+        Volume average of the local Cauchy stresses, sigma = P F^T / det F per micro tet,
+        as in problem.py. Also sets self.sigma_local.
+        """
+        F = np.eye(3) + self.H_cells
+        self.sigma_local = self.P @ F.transpose(0, 2, 1) / np.linalg.det(F)[:, None, None]
+        return (self.volumes[:, None, None] * self.sigma_local).sum(axis=0) / self.vol
 
     def compute_tangent(self):
         """Exact dP_bar/dH_bar (see the module docstring)."""

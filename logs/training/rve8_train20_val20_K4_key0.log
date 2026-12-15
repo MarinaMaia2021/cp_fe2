@@ -1,0 +1,65 @@
+rve8 K4 key 0: train (20, 295, 6), validation (20, 295, 6), decoder weights [0.1327, 0.2863, 0.2432, 0.3378]
+Total parameter count: 28
+Epoch 0 training loss 2.2845e-01 validation loss 1.2378e-01 stall 0/40
+Model saved to /root/cp/rve8/models/K4_key0.npy
+Epoch 1 training loss 6.5820e-02 validation loss 4.4364e-02 stall 0/40
+Epoch 2 training loss 1.7891e-02 validation loss 1.8395e-02 stall 0/40
+Epoch 3 training loss 1.0825e-02 validation loss 1.4787e-02 stall 0/40
+Epoch 4 training loss 9.7855e-03 validation loss 1.4102e-02 stall 0/40
+Epoch 5 training loss 8.2709e-03 validation loss 1.2958e-02 stall 0/40
+Epoch 6 training loss 7.4582e-03 validation loss 1.1991e-02 stall 0/40
+Epoch 7 training loss 7.1620e-03 validation loss 1.1431e-02 stall 0/40
+Epoch 8 training loss 6.8082e-03 validation loss 1.0988e-02 stall 0/40
+Epoch 9 training loss 6.5662e-03 validation loss 1.0543e-02 stall 0/40
+Epoch 10 training loss 6.3346e-03 validation loss 1.0111e-02 stall 0/40
+Model saved to /root/cp/rve8/models/K4_key0.npy
+Epoch 20 training loss 4.7088e-03 validation loss 6.8690e-03 stall 0/40
+Model saved to /root/cp/rve8/models/K4_key0.npy
+Epoch 30 training loss 3.8971e-03 validation loss 5.2068e-03 stall 0/40
+Model saved to /root/cp/rve8/models/K4_key0.npy
+Epoch 40 training loss 3.5140e-03 validation loss 4.3309e-03 stall 0/40
+Model saved to /root/cp/rve8/models/K4_key0.npy
+Epoch 50 training loss 3.2799e-03 validation loss 3.8196e-03 stall 0/40
+Model saved to /root/cp/rve8/models/K4_key0.npy
+Epoch 60 training loss 3.2342e-03 validation loss 3.5836e-03 stall 0/40
+Model saved to /root/cp/rve8/models/K4_key0.npy
+Epoch 70 training loss 3.0857e-03 validation loss 3.2900e-03 stall 0/40
+Model saved to /root/cp/rve8/models/K4_key0.npy
+Epoch 80 training loss 3.0430e-03 validation loss 3.2751e-03 stall 0/40
+Model saved to /root/cp/rve8/models/K4_key0.npy
+Epoch 90 training loss 3.0780e-03 validation loss 3.1316e-03 stall 0/40
+Model saved to /root/cp/rve8/models/K4_key0.npy
+Epoch 100 training loss 2.9725e-03 validation loss 3.1314e-03 stall 0/40
+Model saved to /root/cp/rve8/models/K4_key0.npy
+Epoch 110 training loss 2.9277e-03 validation loss 2.9885e-03 stall 0/40
+Model saved to /root/cp/rve8/models/K4_key0.npy
+Epoch 120 training loss 2.9075e-03 validation loss 2.8984e-03 stall 0/40
+Model saved to /root/cp/rve8/models/K4_key0.npy
+Epoch 130 training loss 2.9245e-03 validation loss 3.0665e-03 stall 10/40
+Model saved to /root/cp/rve8/models/K4_key0.npy
+Epoch 140 training loss 3.1511e-03 validation loss 3.1415e-03 stall 20/40
+Model saved to /root/cp/rve8/models/K4_key0.npy
+Epoch 150 training loss 3.1961e-03 validation loss 3.1318e-03 stall 30/40
+Model saved to /root/cp/rve8/models/K4_key0.npy
+Epoch 160 training loss 2.8609e-03 validation loss 2.8252e-03 stall 0/40
+Model saved to /root/cp/rve8/models/K4_key0.npy
+Epoch 170 training loss 2.8703e-03 validation loss 3.1607e-03 stall 10/40
+Model saved to /root/cp/rve8/models/K4_key0.npy
+Epoch 180 training loss 2.9141e-03 validation loss 2.7236e-03 stall 0/40
+Model saved to /root/cp/rve8/models/K4_key0.npy
+Epoch 190 training loss 2.8656e-03 validation loss 2.7866e-03 stall 10/40
+Model saved to /root/cp/rve8/models/K4_key0.npy
+Epoch 200 training loss 2.8206e-03 validation loss 2.8145e-03 stall 20/40
+Model saved to /root/cp/rve8/models/K4_key0.npy
+Epoch 210 training loss 2.9547e-03 validation loss 2.6741e-03 stall 0/40
+Model saved to /root/cp/rve8/models/K4_key0.npy
+Epoch 220 training loss 3.3152e-03 validation loss 2.9652e-03 stall 10/40
+Model saved to /root/cp/rve8/models/K4_key0.npy
+Epoch 230 training loss 2.6812e-03 validation loss 2.7243e-03 stall 20/40
+Model saved to /root/cp/rve8/models/K4_key0.npy
+Epoch 240 training loss 3.2366e-03 validation loss 3.1654e-03 stall 30/40
+Model saved to /root/cp/rve8/models/K4_key0.npy
+Epoch 250 training loss 2.8089e-03 validation loss 2.7524e-03 stall 40/40
+Early stopping criterion reached.
+Model saved to /root/cp/rve8/models/K4_key0.npy
+RESULT rve8 K4 key 0: 251 epochs (early stopping) in 401 s, best validation loss 2.6741e-03

@@ -1,0 +1,31 @@
+{
+ "rve": "rve8",
+ "k": 8,
+ "key": 0,
+ "study": "train60_val40_trainable_decoder",
+ "loading": "gp",
+ "data_name": "standard",
+ "n_train": 60,
+ "n_val": 40,
+ "decoder": "trainable",
+ "encoder": "3x3",
+ "lr": 0.001,
+ "batch_size": 2,
+ "interval": 10,
+ "patience": 40,
+ "epochs": 181,
+ "seconds": 1829.0,
+ "best_val": 0.0009688961102883199,
+ "stopped": "early stopping",
+ "final_decoder_weights": [
+  0.1379,
+  0.09344,
+  0.12986,
+  0.14805,
+  0.12533,
+  0.12628,
+  0.09954,
+  0.1396
+ ],
+ "pro_file": "rve8_train60_val40_trainable_decoder_K8_key0.pro"
+}

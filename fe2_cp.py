@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-FE2 with a 3D crystal plasticity RVE: finite-strain cube, one RVE per macroscopic tet, 
-and tangents from autodiff.
+FE2 with a 3D crystal plasticity RVE: finite-strain macro cube, one RVE per tet, and
+tangents from autodiff (no finite differences).
 
 Loading comes from macro_loading.py. Its histories load along z at a single point;
 here the load acts on the right face (x = L), so x and z are swapped.
@@ -27,9 +27,10 @@ def load_case_of(steps):
     return "uniaxial_shear" if has_shear else "uniaxial"
 
 
-def macro_gradients(steps):
+def macro_gradients(steps, swap_xz=True):
     """Prescribed H and times, moved to the macro axes (load along x)."""
-    return [SWAP_X_Z @ step.H_presc @ SWAP_X_Z for step in steps], [step.t for step in steps]
+    Q = SWAP_X_Z if swap_xz else np.eye(3)
+    return [Q @ step.H_presc @ Q for step in steps], [step.t for step in steps]
 
 
 def try_macro_step(problem, qmap, macromodel, H_prev, H_target, dt, substeps, is_root):
@@ -69,7 +70,8 @@ def plot_load_displacement(result, path):
 
 def plot_stress_field(macromodel, qmap, step_index, component=(0, 0), clim=(0.0, 400.0), warp=20.0):
     """
-    Writes macro_stress_XX.png: one colour per tet for a component of P, on the deformed
+    Writes macro_stress_XX.png: one colour per tet for a component of the homogenized
+    Cauchy stress (volume average of the local Cauchy stresses of its RVE), on the deformed
     mesh, with the undeformed mesh as a wireframe. The colour limits are fixed so that
     colours can be compared between steps, and `warp` magnifies the displacement.
     Works in parallel: every rank sends its own cells to rank 0.
@@ -79,8 +81,7 @@ def plot_stress_field(macromodel, qmap, step_index, component=(0, 0), clim=(0.0,
     dofs = V.dofmap.list[:n_cells]
     X = V.tabulate_dof_coordinates()[dofs]
     u = macromodel.u.x.array.reshape(-1, 3)[dofs]
-    stress_dofs = W.dofmap.list[:n_cells, 0]
-    stress = macromodel.stress_field.x.array[9 * stress_dofs + 3 * component[0] + component[1]]
+    stress = qmap.cauchy[:, component[0], component[1]]
 
     gathered = comm.gather((X, u, stress), root=0)
     if comm.Get_rank() != 0:
@@ -96,7 +97,7 @@ def plot_stress_field(macromodel, qmap, step_index, component=(0, 0), clim=(0.0,
     undeformed = pv.UnstructuredGrid(cells, np.full(stress.size, pv.CellType.TETRA), X)
     deformed = undeformed.copy()
     deformed.points = X + warp * u
-    name = f"P_{'xyz'[component[0]]}{'xyz'[component[1]]} [MPa]"
+    name = f"sigma_{'xyz'[component[0]]}{'xyz'[component[1]]} [MPa]"
     deformed.cell_data[name] = stress
 
     plotter = pv.Plotter(off_screen=True, window_size=(1200, 700))
@@ -111,10 +112,10 @@ def plot_stress_field(macromodel, qmap, step_index, component=(0, 0), clim=(0.0,
     plotter.close()
 
 
-def plot_rve_stress(macromodel, qmap, step_index, rve_ids="all", component=(0, 0), clim=(0.0, 500.0), warp=20.0):
+def plot_rve_stress(macromodel, qmap, step_index, rve_ids="all", component=(0, 0), clim=None, warp=20.0):
     """
     Writes rve_III_step_XX.png, one per time step and per RVE: the deformed RVE mesh,
-    with each micro tet coloured by a component of its own local P. These are the
+    with each micro tet coloured by a component of its own local Cauchy stress. These are the
     microscopic stresses, not the homogenized ones. The box marks the undeformed RVE.
 
     rve_ids is "all" or a list of macro cell numbers (0-based, one RVE per macro tet).
@@ -129,14 +130,14 @@ def plot_rve_stress(macromodel, qmap, step_index, rve_ids="all", component=(0, 0
     n_tets = rve.cells.shape[0]
     cells = np.column_stack([np.full(n_tets, 4), rve.cells]).ravel()
     undeformed = pv.UnstructuredGrid(cells, np.full(n_tets, pv.CellType.TETRA), rve.points)
-    name = f"Local P_{'xyz'[component[0]]}{'xyz'[component[1]]} [MPa]"
+    name = f"Local sigma_{'xyz'[component[0]]}{'xyz'[component[1]]} [MPa]"
 
     for c in range(qmap.n_cells):
         rve_id = first_id + c
         if rve_ids != "all" and rve_id not in rve_ids:
             continue
         H, w, _ = qmap.w_predictor[c]
-        stress = qmap.P_micro[c][:, component[0], component[1]]
+        stress = qmap.sigma_micro[c][:, component[0], component[1]]
         deformed = undeformed.copy()
         deformed.points = rve.points + warp * rve.total_displacement(H, w)
         deformed.cell_data[name] = stress
@@ -154,7 +155,7 @@ def plot_rve_stress(macromodel, qmap, step_index, rve_ids="all", component=(0, 0
 
 
 def main(steps, divisions=(1, 1, 1), size=(1.0, 1.0, 1.0), load_case=None, rve=None,
-         max_substeps=3, output=None, plot=None, stress_plot=None, rve_plot=None):
+         max_substeps=3, output=None, plot=None, stress_plot=None, rve_plot=None, swap_xz=True):
     """
     Runs a macro_loading history on a box of the given size, split into 6 tets per
     division. Returns a dict with time, displacement at x = L, reaction force at x = L,
@@ -162,6 +163,12 @@ def main(steps, divisions=(1, 1, 1), size=(1.0, 1.0, 1.0), load_case=None, rve=N
     so an interrupted run keeps its results. `stress_plot` holds keyword arguments of
     plot_stress_field, and turns those per-step pictures on ({} uses the defaults).
     `rve_plot` does the same for plot_rve_stress ({} plots all RVEs).
+
+    swap_xz=True loads along x a history that macro_loading defines along z (the usual
+    case). swap_xz=False applies the given F exactly as it is.
+
+    The result also has "cauchy": per step, the homogenized Cauchy stress of every
+    macro cell (volume average of its local Cauchy stresses), shape (n_cells, 3, 3).
     """
     load_case = load_case or load_case_of(steps)
     macromodel = Macromodel3D(divisions=divisions, size=size, load_case=load_case)
@@ -175,12 +182,12 @@ def main(steps, divisions=(1, 1, 1), size=(1.0, 1.0, 1.0), load_case=None, rve=N
                                   u=macromodel.u, bcs=macromodel.bcs)
 
     # Initial tangent for the first predictor
-    gradients, times = macro_gradients(steps)
+    gradients, times = macro_gradients(steps, swap_xz)
     qmap.dt = times[0]
     qmap.update()
     qmap.checkpoint()
 
-    result = {"t": [], "u": [], "force": [], "its": []}
+    result = {"t": [], "u": [], "force": [], "its": [], "cauchy": []}
     H_prev, t_prev = np.zeros((3, 3)), 0.0
     for k, (H, t) in enumerate(zip(gradients, times)):
         if is_root:
@@ -198,6 +205,7 @@ def main(steps, divisions=(1, 1, 1), size=(1.0, 1.0, 1.0), load_case=None, rve=N
 
         H_prev, t_prev = H, t
         force = macromodel.reaction_force(reaction_form)
+        cauchy = macromodel.domain.comm.gather(qmap.cauchy.copy(), root=0)
         if stress_plot is not None:
             plot_stress_field(macromodel, qmap, k, **stress_plot)
         if rve_plot is not None:
@@ -208,6 +216,7 @@ def main(steps, divisions=(1, 1, 1), size=(1.0, 1.0, 1.0), load_case=None, rve=N
             result["u"].append(H[0, 0] * macromodel.L)
             result["force"].append(force)
             result["its"].append(its)
+            result["cauchy"].append(np.concatenate(cauchy))
             if output:
                 np.savetxt(output, np.column_stack([result[key] for key in ("t", "u", "force", "its")]),
                            header="t u_right force newton_iterations")
@@ -220,16 +229,14 @@ def main(steps, divisions=(1, 1, 1), size=(1.0, 1.0, 1.0), load_case=None, rve=N
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument("--steps", type=int, default=20, help="steps of the monotonic ramp")
-    parser.add_argument("--strain", type=float, default=0.002, help="final mean strain along x")
+    parser.add_argument("--steps", type=int, default=10, help="steps of the monotonic ramp")
+    parser.add_argument("--strain", type=float, default=0.01, help="final mean strain along x")
     parser.add_argument("--time", type=float, default=0.1, help="total time (the model is rate-dependent)")
     parser.add_argument("--size", type=float, nargs=3, default=[4.0, 1.0, 1.0], help="domain size")
     parser.add_argument("--divisions", type=int, nargs=3, default=[2, 1, 1], help="6 tets per division")
     parser.add_argument("--no-stress-plots", action="store_true", help="skip macro_stress_XX.png")
     parser.add_argument("--rves", nargs="+", default=["all"], help="RVE ids to plot, or all")
     parser.add_argument("--no-rve-plots", action="store_true", help="skip rve_III_step_XX.png")
-    parser.add_argument("--rve-clim", type=float, nargs=2, default=[0.0, 100.0], metavar=("LOW", "HIGH"),
-                    help="colour limits shared by all RVE plots [MPa]")
     args = parser.parse_args()
 
     # Left face clamped, right face pulled with displacement control

@@ -1,0 +1,69 @@
+rve100 K4 key 4: train (20, 60, 6), validation (5, 60, 6), decoder weights [0.2691, 0.2601, 0.2377, 0.2331]
+Total parameter count: 28
+Epoch 0 training loss 7.7765e-01 validation loss 3.3140e-01 stall 0/40
+Model saved to /root/cp/rve100/models/K4_key4.npy
+Epoch 1 training loss 4.7003e-01 validation loss 2.1723e-01 stall 0/40
+Epoch 2 training loss 3.1709e-01 validation loss 1.3222e-01 stall 0/40
+Epoch 3 training loss 1.9699e-01 validation loss 8.4449e-02 stall 0/40
+Epoch 4 training loss 1.3889e-01 validation loss 5.6974e-02 stall 0/40
+Epoch 5 training loss 9.7441e-02 validation loss 4.3476e-02 stall 0/40
+Epoch 6 training loss 7.8744e-02 validation loss 3.6218e-02 stall 0/40
+Epoch 7 training loss 6.8756e-02 validation loss 3.1405e-02 stall 0/40
+Epoch 8 training loss 6.1095e-02 validation loss 2.8452e-02 stall 0/40
+Epoch 9 training loss 5.5696e-02 validation loss 2.6344e-02 stall 0/40
+Epoch 10 training loss 5.1211e-02 validation loss 2.4618e-02 stall 0/40
+Model saved to /root/cp/rve100/models/K4_key4.npy
+Epoch 20 training loss 2.5687e-02 validation loss 1.3715e-02 stall 0/40
+Model saved to /root/cp/rve100/models/K4_key4.npy
+Epoch 30 training loss 1.5524e-02 validation loss 9.4857e-03 stall 0/40
+Model saved to /root/cp/rve100/models/K4_key4.npy
+Epoch 40 training loss 1.0928e-02 validation loss 7.6325e-03 stall 0/40
+Model saved to /root/cp/rve100/models/K4_key4.npy
+Epoch 50 training loss 8.5982e-03 validation loss 6.8247e-03 stall 0/40
+Model saved to /root/cp/rve100/models/K4_key4.npy
+Epoch 60 training loss 7.3557e-03 validation loss 6.3179e-03 stall 0/40
+Model saved to /root/cp/rve100/models/K4_key4.npy
+Epoch 70 training loss 6.6526e-03 validation loss 5.9847e-03 stall 0/40
+Model saved to /root/cp/rve100/models/K4_key4.npy
+Epoch 80 training loss 6.1493e-03 validation loss 5.8849e-03 stall 0/40
+Model saved to /root/cp/rve100/models/K4_key4.npy
+Epoch 90 training loss 5.8662e-03 validation loss 5.6851e-03 stall 0/40
+Model saved to /root/cp/rve100/models/K4_key4.npy
+Epoch 100 training loss 5.6486e-03 validation loss 5.3865e-03 stall 0/40
+Model saved to /root/cp/rve100/models/K4_key4.npy
+Epoch 110 training loss 5.5133e-03 validation loss 5.2883e-03 stall 0/40
+Model saved to /root/cp/rve100/models/K4_key4.npy
+Epoch 120 training loss 5.3478e-03 validation loss 5.2341e-03 stall 0/40
+Model saved to /root/cp/rve100/models/K4_key4.npy
+Epoch 130 training loss 5.3492e-03 validation loss 5.3488e-03 stall 10/40
+Model saved to /root/cp/rve100/models/K4_key4.npy
+Epoch 140 training loss 5.2788e-03 validation loss 5.2681e-03 stall 20/40
+Model saved to /root/cp/rve100/models/K4_key4.npy
+Epoch 150 training loss 5.2916e-03 validation loss 5.2193e-03 stall 0/40
+Model saved to /root/cp/rve100/models/K4_key4.npy
+Epoch 160 training loss 5.2468e-03 validation loss 5.2790e-03 stall 10/40
+Model saved to /root/cp/rve100/models/K4_key4.npy
+Epoch 170 training loss 5.5712e-03 validation loss 5.0164e-03 stall 0/40
+Model saved to /root/cp/rve100/models/K4_key4.npy
+Epoch 180 training loss 5.1412e-03 validation loss 5.1158e-03 stall 10/40
+Model saved to /root/cp/rve100/models/K4_key4.npy
+Epoch 190 training loss 5.3631e-03 validation loss 5.1197e-03 stall 20/40
+Model saved to /root/cp/rve100/models/K4_key4.npy
+Epoch 200 training loss 5.1448e-03 validation loss 5.3520e-03 stall 30/40
+Model saved to /root/cp/rve100/models/K4_key4.npy
+Epoch 210 training loss 5.2104e-03 validation loss 4.9725e-03 stall 0/40
+Model saved to /root/cp/rve100/models/K4_key4.npy
+Epoch 220 training loss 5.1701e-03 validation loss 5.0935e-03 stall 10/40
+Model saved to /root/cp/rve100/models/K4_key4.npy
+Epoch 230 training loss 5.1075e-03 validation loss 4.7961e-03 stall 0/40
+Model saved to /root/cp/rve100/models/K4_key4.npy
+Epoch 240 training loss 5.0861e-03 validation loss 5.0829e-03 stall 10/40
+Model saved to /root/cp/rve100/models/K4_key4.npy
+Epoch 250 training loss 5.0314e-03 validation loss 4.9849e-03 stall 20/40
+Model saved to /root/cp/rve100/models/K4_key4.npy
+Epoch 260 training loss 4.9484e-03 validation loss 5.1307e-03 stall 30/40
+Model saved to /root/cp/rve100/models/K4_key4.npy
+Epoch 270 training loss 5.0692e-03 validation loss 5.1647e-03 stall 40/40
+Early stopping criterion reached.
+Model saved to /root/cp/rve100/models/K4_key4.npy
+RESULT rve100 K4 key 4: 271 epochs (early stopping) in 128 s, best validation loss 4.7961e-03

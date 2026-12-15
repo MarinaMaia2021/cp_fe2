@@ -1,0 +1,51 @@
+rve8 K8 key 0: train (60, 295, 6), validation (40, 295, 6), decoder weights [0.101, 0.0984, 0.1208, 0.1853, 0.1153, 0.1279, 0.0343, 0.217]
+Total parameter count: 56
+Epoch 0 training loss 1.0486e-01 validation loss 1.5208e-02 stall 0/40
+Model saved to /root/cp/rve8/models_train60/K8_key0.npy
+Epoch 1 training loss 1.2666e-02 validation loss 1.0359e-02 stall 0/40
+Epoch 2 training loss 9.7840e-03 validation loss 8.7973e-03 stall 0/40
+Epoch 3 training loss 8.8497e-03 validation loss 8.2231e-03 stall 0/40
+Epoch 4 training loss 7.8186e-03 validation loss 7.2430e-03 stall 0/40
+Epoch 5 training loss 6.9579e-03 validation loss 6.3272e-03 stall 0/40
+Epoch 6 training loss 6.0194e-03 validation loss 5.3122e-03 stall 0/40
+Epoch 7 training loss 5.3881e-03 validation loss 5.0439e-03 stall 0/40
+Epoch 8 training loss 4.7111e-03 validation loss 4.1466e-03 stall 0/40
+Epoch 9 training loss 4.3332e-03 validation loss 4.4305e-03 stall 0/40
+Epoch 10 training loss 4.0462e-03 validation loss 3.7469e-03 stall 0/40
+Model saved to /root/cp/rve8/models_train60/K8_key0.npy
+Epoch 20 training loss 1.8627e-03 validation loss 1.6618e-03 stall 0/40
+Model saved to /root/cp/rve8/models_train60/K8_key0.npy
+Epoch 30 training loss 1.4103e-03 validation loss 1.3594e-03 stall 0/40
+Model saved to /root/cp/rve8/models_train60/K8_key0.npy
+Epoch 40 training loss 1.1871e-03 validation loss 1.2478e-03 stall 0/40
+Model saved to /root/cp/rve8/models_train60/K8_key0.npy
+Epoch 50 training loss 1.0984e-03 validation loss 1.0966e-03 stall 0/40
+Model saved to /root/cp/rve8/models_train60/K8_key0.npy
+Epoch 60 training loss 1.1188e-03 validation loss 1.1451e-03 stall 10/40
+Model saved to /root/cp/rve8/models_train60/K8_key0.npy
+Epoch 70 training loss 1.1194e-03 validation loss 1.1018e-03 stall 20/40
+Model saved to /root/cp/rve8/models_train60/K8_key0.npy
+Epoch 80 training loss 1.0531e-03 validation loss 1.0467e-03 stall 0/40
+Model saved to /root/cp/rve8/models_train60/K8_key0.npy
+Epoch 90 training loss 1.1515e-03 validation loss 1.0654e-03 stall 10/40
+Model saved to /root/cp/rve8/models_train60/K8_key0.npy
+Epoch 100 training loss 1.3931e-03 validation loss 1.5740e-03 stall 20/40
+Model saved to /root/cp/rve8/models_train60/K8_key0.npy
+Epoch 110 training loss 1.2479e-03 validation loss 1.0333e-03 stall 0/40
+Model saved to /root/cp/rve8/models_train60/K8_key0.npy
+Epoch 120 training loss 1.0597e-03 validation loss 1.0006e-03 stall 0/40
+Model saved to /root/cp/rve8/models_train60/K8_key0.npy
+Epoch 130 training loss 1.0624e-03 validation loss 1.2398e-03 stall 10/40
+Model saved to /root/cp/rve8/models_train60/K8_key0.npy
+Epoch 140 training loss 1.0106e-03 validation loss 9.3707e-04 stall 0/40
+Model saved to /root/cp/rve8/models_train60/K8_key0.npy
+Epoch 150 training loss 1.4902e-03 validation loss 1.1874e-03 stall 10/40
+Model saved to /root/cp/rve8/models_train60/K8_key0.npy
+Epoch 160 training loss 1.0468e-03 validation loss 1.2761e-03 stall 20/40
+Model saved to /root/cp/rve8/models_train60/K8_key0.npy
+Epoch 170 training loss 1.0502e-03 validation loss 1.0755e-03 stall 30/40
+Model saved to /root/cp/rve8/models_train60/K8_key0.npy
+Epoch 180 training loss 1.1939e-03 validation loss 1.4381e-03 stall 40/40
+Early stopping criterion reached.
+Model saved to /root/cp/rve8/models_train60/K8_key0.npy
+RESULT rve8 K8 key 0: 181 epochs (early stopping) in 2096 s, best validation loss 9.3707e-04

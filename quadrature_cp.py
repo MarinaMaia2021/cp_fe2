@@ -28,8 +28,9 @@ class MacroQuadratureMap:
         self.history = [master_rve.initial_history() for _ in range(self.n_cells)]
         self.history_trial = list(self.history)
         self.w_predictor = [None] * self.n_cells   # (H, w, dw/dH) of the latest solution
-        self.store_micro_stress = False            # True keeps P per RVE, for plots
-        self.P_micro = [None] * self.n_cells
+        self.store_micro_stress = False            # True keeps the local Cauchy stress per RVE, for plots
+        self.sigma_micro = [None] * self.n_cells
+        self.cauchy = np.zeros((self.n_cells, 3, 3))  # averaged local Cauchy stress per macro cell
         self.checkpoint()
 
     def update(self, u_macro_current=None):
@@ -52,8 +53,9 @@ class MacroQuadratureMap:
             self.tangent_field.x.array[81 * c : 81 * (c + 1)] = A.ravel()
             self.history_trial[c] = new_history
             self.w_predictor[c] = (H_cells[c].copy(), w, self.master_rve.dw_dH.copy())
+            self.cauchy[c] = self.master_rve.sigma_bar
             if self.store_micro_stress:
-                self.P_micro[c] = self.master_rve.P.copy()
+                self.sigma_micro[c] = self.master_rve.sigma_local.copy()
 
         self.stress_field.x.scatter_forward()
         self.tangent_field.x.scatter_forward()
@@ -66,11 +68,13 @@ class MacroQuadratureMap:
     def checkpoint(self):
         """Stores the state at the start of a macro step, before any sub-step."""
         self._checkpoint = (self.u_macro.x.array.copy(), list(self.history), list(self.w_predictor),
-                            self.stress_field.x.array.copy(), self.tangent_field.x.array.copy())
+                            self.stress_field.x.array.copy(), self.tangent_field.x.array.copy(),
+                            self.cauchy.copy())
 
     def rollback(self):
         """Returns to the last checkpoint, which also undoes committed sub-steps."""
-        u, history, w_predictor, stress, tangent = self._checkpoint
+        u, history, w_predictor, stress, tangent, cauchy = self._checkpoint
+        self.cauchy = cauchy.copy()
         self.u_macro.x.array[:] = u
         self.stress_field.x.array[:] = stress
         self.tangent_field.x.array[:] = tangent

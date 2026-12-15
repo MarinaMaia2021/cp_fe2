@@ -101,7 +101,7 @@ def uniaxial_strain_path(eps_max=0.000, n_steps=2, t_total=0.000):
     return steps
 
 
-def uniaxial_stress_path(eps_max=0.01, n_steps=10, t_total=0.1):
+def uniaxial_stress_path(eps_max=0.01, n_steps=100, t_total=0.1):
     """Macroscopically uniaxial-STRESS tension: prescribe only H_zz = eps(t)
     (and the skew part = 0). H_xx and H_yy are INDEPENDENT unknowns, and the
     three symmetric shear slots are unknowns as well, all targeting zero

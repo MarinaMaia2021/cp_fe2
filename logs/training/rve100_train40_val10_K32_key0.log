@@ -1,0 +1,91 @@
+rve100 K32 key 0: train (40, 60, 6), validation (10, 60, 6), fixed decoder, initial weights [0.0293, 0.0357, 0.0221, 0.046, 0.059, 0.0277, 0.034, 0.0236, 0.0244, 0.0232, 0.0359, 0.0186, 0.0231, 0.0359, 0.0236, 0.0128, 0.0241, 0.045, 0.0449, 0.0157, 0.0416, 0.0351, 0.0445, 0.0434, 0.0389, 0.0245, 0.0269, 0.0223, 0.0256, 0.0253, 0.0181, 0.0494]
+Total parameter count: 224
+Epoch 0 training loss 9.7383e-02 validation loss 2.6598e-02 stall 0/100
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Epoch 1 training loss 2.2374e-02 validation loss 1.8586e-02 stall 0/100
+Epoch 2 training loss 1.7370e-02 validation loss 1.5252e-02 stall 0/100
+Epoch 3 training loss 1.3895e-02 validation loss 1.2600e-02 stall 0/100
+Epoch 4 training loss 1.1616e-02 validation loss 1.0506e-02 stall 0/100
+Epoch 5 training loss 9.8091e-03 validation loss 8.8444e-03 stall 0/100
+Epoch 6 training loss 8.3770e-03 validation loss 7.5002e-03 stall 0/100
+Epoch 7 training loss 7.1763e-03 validation loss 6.5183e-03 stall 0/100
+Epoch 8 training loss 6.2910e-03 validation loss 5.6797e-03 stall 0/100
+Epoch 9 training loss 5.5490e-03 validation loss 4.9845e-03 stall 0/100
+Epoch 10 training loss 4.9152e-03 validation loss 4.4936e-03 stall 0/100
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Epoch 11 training loss 4.4530e-03 validation loss 4.0675e-03 stall 0/100
+Epoch 12 training loss 4.0484e-03 validation loss 3.6256e-03 stall 0/100
+Epoch 13 training loss 3.6810e-03 validation loss 3.3851e-03 stall 0/100
+Epoch 14 training loss 3.4432e-03 validation loss 3.0780e-03 stall 0/100
+Epoch 15 training loss 3.1513e-03 validation loss 2.8862e-03 stall 0/100
+Epoch 16 training loss 2.9525e-03 validation loss 2.6963e-03 stall 0/100
+Epoch 17 training loss 2.7866e-03 validation loss 2.5124e-03 stall 0/100
+Epoch 18 training loss 2.7427e-03 validation loss 2.3713e-03 stall 0/100
+Epoch 19 training loss 2.5864e-03 validation loss 2.2590e-03 stall 0/100
+Epoch 20 training loss 2.3892e-03 validation loss 2.0856e-03 stall 0/100
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Epoch 40 training loss 1.4112e-03 validation loss 1.1574e-03 stall 0/100
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Epoch 60 training loss 1.0907e-03 validation loss 9.9894e-04 stall 0/100
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Epoch 80 training loss 1.4506e-03 validation loss 8.9878e-04 stall 0/100
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Epoch 100 training loss 1.0452e-03 validation loss 8.9498e-04 stall 0/100
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Epoch 120 training loss 9.5245e-04 validation loss 8.1291e-04 stall 0/100
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Epoch 140 training loss 1.0547e-03 validation loss 1.0038e-03 stall 20/100
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Epoch 160 training loss 2.1847e-03 validation loss 2.5170e-03 stall 40/100
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Epoch 180 training loss 1.0554e-03 validation loss 8.8802e-04 stall 60/100
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Epoch 200 training loss 9.7773e-04 validation loss 7.6523e-04 stall 0/100
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Epoch 220 training loss 1.0826e-03 validation loss 1.1785e-03 stall 20/100
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Epoch 240 training loss 9.8795e-04 validation loss 9.3199e-04 stall 40/100
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Epoch 260 training loss 1.0161e-03 validation loss 1.1517e-03 stall 60/100
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Epoch 280 training loss 9.8553e-04 validation loss 7.1231e-04 stall 0/100
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Epoch 300 training loss 2.0900e-03 validation loss 1.1915e-03 stall 20/100
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Epoch 320 training loss 1.0101e-03 validation loss 9.3883e-04 stall 40/100
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Epoch 340 training loss 9.3012e-04 validation loss 6.8396e-04 stall 0/100
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Epoch 360 training loss 1.0228e-03 validation loss 7.2308e-04 stall 20/100
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Epoch 380 training loss 1.1679e-03 validation loss 1.0095e-03 stall 40/100
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Epoch 400 training loss 1.0032e-03 validation loss 7.8479e-04 stall 60/100
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Epoch 420 training loss 1.3971e-03 validation loss 1.0428e-03 stall 80/100
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+Epoch 440 training loss 1.1792e-03 validation loss 1.1223e-03 stall 100/100
+Early stopping criterion reached.
+Model saved to /root/cp/rve100/models_train40/K32_key0.npy
+RESULT rve100 K32 key 0: 441 epochs (early stopping) in 4249 s, best validation loss 6.8396e-04

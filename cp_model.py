@@ -13,7 +13,10 @@ hardening, implicit S-based update). Differences, none of which change the physi
   * The tangent comes from one differentiable Newton step at the converged S, which
     is the implicit function theorem written without a custom_jvp.
 
-Displacement gradient H = F - I. Stress returned: first Piola-Kirchhoff P.
+This is the only implementation of the constitutive model: the RVE (rve_crystal_plasticity.py,
+used by fe2_cp.py and single_point_gp.py) and the PRNN material layer (prnn_jax_cp.py) all
+call material_point() below. It is checked against models_304steel.py itself by
+check_cp_model_vs_304steel.py.
 """
 
 from typing import NamedTuple
@@ -127,20 +130,90 @@ def _solve_S(y0, F, Fp_inv_old, g_old, slip_old, C, schmid, dt, p):
     return y, jnp.linalg.norm(res) <= INNER_TOL
 
 
-def _point_stress(H, S_guess, Fp_inv_old, g_old, slip_old, C, schmid, dt, p):
-    F = H + jnp.eye(3)
-    y_conv, converged = _solve_S(S_guess.reshape(-1), jax.lax.stop_gradient(F), Fp_inv_old, g_old, slip_old, C, schmid, dt, p)
+class History(NamedTuple):
+    """History of a material point (any leading shape)."""
+    Fp_inv: jnp.ndarray    # inverse plastic deformation gradient (..., 3, 3)
+    g: jnp.ndarray         # slip resistances (..., n_slip)
+    slip: jnp.ndarray      # accumulated slip (..., n_slip)
+    S: jnp.ndarray         # last second Piola-Kirchhoff stress (..., 3, 3), only a warm start
 
-    # One Newton step from the converged point carries the exact derivative dS/dH
-    res_fn = lambda y, F_: _residual(y, F_, Fp_inv_old, g_old, slip_old, C, schmid, dt, p)
-    J = jax.lax.stop_gradient(jax.jacfwd(res_fn, argnums=0)(y_conv, F))
-    y = y_conv - jnp.linalg.solve(J, res_fn(y_conv, F))
+
+def initial_history(shape=(), n_slip=12):
+    """Undeformed, unloaded state, for points of leading shape `shape`."""
+    shape = tuple(shape)
+    return History(Fp_inv=jnp.broadcast_to(jnp.eye(3), shape + (3, 3)),
+                   g=jnp.full(shape + (n_slip,), GSS_INITIAL),
+                   slip=jnp.zeros(shape + (n_slip,)),
+                   S=jnp.zeros(shape + (3, 3)))
+
+
+def material_point(F, history, C, schmid, dt, p):
+    """
+    THE constitutive update, used by every code (micro RVE of fe2_cp / single_point_gp,
+    and the material layer of the PRNN).
+
+    F: deformation gradient (3, 3); history: History of one point; C, schmid: elastic
+    and Schmid tensors of the grain in the sample frame; dt: time increment; p: CPParams.
+    Returns (sigma, P, new_history, converged): local Cauchy and first Piola-Kirchhoff
+    stresses, the updated history and the convergence flag of the inner Newton loop.
+
+    The inner Newton loop is not differentiated. At its converged point one Newton step
+    carries the exact derivatives with respect to F and to the history (implicit
+    function theorem), so jax.jacfwd (tangents) and jax.grad (training) are exact.
+    """
+    sg = jax.lax.stop_gradient
+    Fp_inv, g, slip, S_guess = history
+    y_conv, converged = _solve_S(sg(S_guess).reshape(-1), sg(F), sg(Fp_inv), sg(g), sg(slip),
+                                 C, schmid, sg(dt), p)
+
+    residual = lambda y: _residual(y, F, Fp_inv, g, slip, C, schmid, dt, p)
+    J = sg(jax.jacfwd(residual)(y_conv))
+    y = y_conv - jnp.linalg.solve(J, residual(y_conv))
 
     S = y.reshape(3, 3)
-    Fp_inv_new, g_new, slip_new, Fe = _plastic_update(F, Fp_inv_old, g_old, slip_old, schmid, S, dt, p)
+    Fp_inv_new, g_new, slip_new, Fe = _plastic_update(F, Fp_inv, g, slip, schmid, S, dt, p)
     sigma = Fe @ S @ Fe.T / jnp.linalg.det(Fe)
     P = jnp.linalg.det(F) * sigma @ jnp.linalg.inv(F).T
-    return P, (P, Fp_inv_new, g_new, slip_new, converged, S)
+    return sigma, P, History(Fp_inv_new, g_new, slip_new, S), converged
+
+
+# ---------------------------------------------------------------------------
+# Material data: grain orientations and parameters, shared by every code
+# ---------------------------------------------------------------------------
+
+def read_tess_quaternions(tess_file):
+    """Grain orientations from the *ori section of a Neper .tess file (scalar-first quaternions)."""
+    with open(tess_file) as f:
+        lines = f.readlines()
+    start = next(i for i, line in enumerate(lines) if line.strip() == "*ori")
+    assert "quaternion" in lines[start + 1], "expected quaternion descriptor"
+    quats = []
+    for line in lines[start + 2:]:
+        if line.lstrip().startswith("*"):
+            break
+        quats.append([float(v) for v in line.split()])
+    return np.array(quats)
+
+
+def default_params(n_slip=12):
+    """Parameters of models_304steel.py: latent hardening r = 1 (q = ones)."""
+    return CPParams(q=np.ones((n_slip, n_slip)))
+
+
+def grain_tensors(tess_file, slip_sys_file):
+    """Elastic and Schmid tensors of every grain of a .tess file, in the sample frame."""
+    schmid = schmid_tensors(slip_sys_file)
+    return rotated_tensors(rotation_matrices(read_tess_quaternions(tess_file)), cubic_stiffness(), schmid)
+
+
+# ---------------------------------------------------------------------------
+# Batched update with the tangent, for the RVE
+# ---------------------------------------------------------------------------
+
+def _point_stress(H, S_guess, Fp_inv_old, g_old, slip_old, C, schmid, dt, p):
+    sigma, P, new, converged = material_point(H + jnp.eye(3), History(Fp_inv_old, g_old, slip_old, S_guess),
+                                              C, schmid, dt, p)
+    return P, (P, new.Fp_inv, new.g, new.slip, converged, new.S)
 
 
 # P, dP/dH and the updated history for a batch of points.

@@ -12,7 +12,7 @@ class CustomNewtonProblem:
                  F, J, u, bcs,
                  verbose = False,
                  directSolver = False,
-                 max_it=30, rtol=1e-5, atol=1e-6, max_growth_its=3):
+                 max_it=30, rtol=1e-5, atol=1e-6):
         from dolfinx.fem import form, Function
         from dolfinx.fem.petsc import create_matrix, create_vector
         
@@ -47,12 +47,10 @@ class CustomNewtonProblem:
             self.b = create_vector(self.L.function_spaces)
         
         self.max_it = max_it
-        self.max_growth_its = max_growth_its    # consecutive iterations with growing residual
         self.rtol = rtol
         self.atol = atol
         self.internal_forces = None      # for retrieving internal forces easily
         self.comm = self.u.function_space.mesh.comm
-        self.solver = _setup_solver(self.qmap.macro_domain, directSolver=self.macroSolverType, tag='macro_')
         
         if self.verbose: print('Finished initiating Newton Raphson.')
                 
@@ -76,8 +74,6 @@ class CustomNewtonProblem:
         it = 0  # number of iterations of the Newton solver
         allMicroConverged = False
         macro_converged = False
-        growth_its = 0
-        is_root = self.comm.rank == 0
         
         while it < self.max_it:            
             with Timer("Constitutive update"):
@@ -87,8 +83,10 @@ class CustomNewtonProblem:
             
             # Stop timestep if a micromodel does not not converge
             if not allMicroConverged:
-                if is_root: print("  [FAILURE] One or more micromodels did not converge.", flush=True)
-                return False, it    # TODO: implement substepping for specific micromodel
+                print("  [FAILURE] One or more micromodels did not converge.")
+                return False, self.max_it    # TODO: Adjust step size of macroscale 
+                                             # or implement substepping for specific
+                                             # micromodel
                       
             # Assemble Jacobian and residual
             with self.b.localForm() as loc_b:
@@ -135,27 +133,24 @@ class CustomNewtonProblem:
 
             # Calculate norm of residual AFTER boundary conditions are applied
             norm_res = self.b.norm(PETSc.NormType.NORM_2)
-            # The first residual holds the jump of the prescribed displacements, so
-            # the reference is the first residual with the boundary conditions satisfied
-            if it <= 1:
-                norm_ref = norm_res
-            rel_norm_res = norm_res / norm_ref if norm_ref > 0.0 else 0.0
+            if it == 0:
+                norm_res0 = norm_res
+                prev_res = 0
+                rel_norm_res = 1.0
+            else:
+                rel_norm_res = norm_res / norm_res0
     
-            if is_root:
+            if not self.verbose:
                 print(f"[Macro] [Iter {it:2d}] | Residual norm: {norm_res:.4e}"
-                      f" Relative residual norm: {rel_norm_res:.4e}", flush=True)
+                      f" Relative residual norm: {rel_norm_res:.4e}")
     
-            # Near a kink of the response (e.g. reverse yielding) the residual can grow
-            # for one iteration and still converge, so only sustained growth is divergence
-            growth_its = growth_its + 1 if it > 0 and norm_res > 1.5*prev_res else 0
-            if growth_its >= self.max_growth_its:
+            if it > 0 and norm_res > 1.5*prev_res:
                 # Divergence. Try with smaller step.
-                if is_root:
-                    print(f"[Macro] [DIVERGENCE] Residual norm: {norm_res:.4e}"
-                          f" Previous residual norm: {prev_res:.4e}", flush=True)
+                print(f"[Macro] [DIVERGENCE] Residual norm: {norm_res:.4e}"
+                      f" Previous residual norm: {prev_res:.4e}")
                 return False, it
 
-            if (it > 0 and rel_norm_res < self.rtol) or norm_res < self.atol:
+            if rel_norm_res < self.rtol or norm_res < self.atol:
                 macro_converged = True
                 break
 
@@ -170,23 +165,36 @@ class CustomNewtonProblem:
             else:
                 assemble_matrix(self.A, self.a, bcs=self.bcs)
                 self.A.assemble()
+                test = assemble_matrix(self.a)
+                test.assemble()
+            
+            from scipy.sparse import csr_matrix
+            indptr, indices, data = self.A.getValuesCSR()
+            A_dense = csr_matrix((data, indices, indptr), shape=self.A.getSize()).toarray()
+            if self.verbose:
+                print(f"\n[Macro] [Iter {it}] Macro Stiffness Matrix self.A (shape {A_dense.shape}):")
+                print(A_dense)
+                print("-" * 50)    
+                
+            indptr, indices, data = test.getValuesCSR()
+            A_test = csr_matrix((data, indices, indptr), shape=test.getSize()).toarray()
+            if self.verbose:
+                print(f"\n[Macro] [Iter {it}] Unconstrained Macro Stiffness Matrix self.A (shape {A_dense.shape}):")
+                print(A_test)
+                print("-" * 50)    
 
             # Compute negative residual vector
             self.b.scale(-1)
 
             # Solve linear problem K * du = -R
-            self.solver.setOperators(self.A)
+            solver = _setup_solver(self.qmap.macro_domain, directSolver=self.macroSolverType, tag = 'macro_', )
+            solver.setOperators(self.A)
             
             with Timer("Linear solve"):
-                try:
-                    self.solver.solve(self.b, du_petsc)
-                except PETSc.Error:
-                    # Singular tangent: the caller retries with a smaller step. A failed
-                    # factorization leaves the solver unusable until it is reset
-                    self.solver.reset()
-                    if is_root: print("[Macro] [FAILURE] Linear solve failed.", flush=True)
-                    return False, it
+                solver.solve(self.b, du_petsc)  
                 self.du.x.scatter_forward()
+            
+            solver.destroy()
 
             # Update displacement candidate: u_{k+1} = u_k + du
             self.u.x.array[:] += self.du.x.array[:]

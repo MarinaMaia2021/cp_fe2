@@ -356,7 +356,7 @@ def run_history(name, steps, num_steps=None, vtk_every_step=False):
         the volume-averaged stress tensor."""
         nonlocal w_red, n_solves
         H_bar_gp = onp.broadcast_to(H, (num_cells, num_quads, dim, dim)).copy()
-       # print(H_bar_gp)
+        print(H_bar_gp)
         problem.set_params(cp_params + [H_bar_gp])
         options = {'jax_solver': {}}
         if w_red is not None:
@@ -544,7 +544,7 @@ def run_history(name, steps, num_steps=None, vtk_every_step=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument('--preset', default='uniaxial-stress',
+    parser.add_argument('--preset', default='uniaxial-strain',
                         choices=sorted(PRESETS.keys()),
                         help="loading history preset (see macro_loading.py)")
     parser.add_argument('--steps', type=int, default=None,

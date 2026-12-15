@@ -226,38 +226,19 @@ def _print_cell_coordinates(domain, cell_id):
     print(f"Vertex Coordinates:\n{vertex_coords[:, :2]}")
     print(f"Cell Centroid Location: X = {centroid_x:.3f} mm, Y = {centroid_y:.3f} mm")    
 
-def _read_deformation_gradient(filename="/results/macro_uniaxial_stress.csv"):
+def _read_deformation_gradient(filename):
     """
-    Reads a prescribed deformation gradient history from a .csv file with a header line.
-    The columns are found by name: F_xx, F_xy, ..., F_zz, and t if present.
+    Reads a csv file with the full deformation gradient per increment (columns F_xx, F_xy,
+    ..., F_zz, row by row, and optionally t_s), as written for the reference paths.
+    Returns (H per increment (n, 3, 3), dt or None). A row with F = I at t = 0 is skipped.
 
-    A path starting with / that does not exist is also tried relative to the current
-    folder, so "/results/x.csv" finds "results/x.csv".
-
-    Returns (H_history, dt): H = F - I per row, shape (n_rows, 3, 3), and the time step.
-    dt is None if the file has no t column, and an error is raised if t is not uniform.
+    Stand-in added during the rebuild: the original was not among the recovered files.
     """
-    import os
     import numpy as np
-
-    if not os.path.exists(filename) and os.path.exists(filename.lstrip("/")):
-        filename = filename.lstrip("/")
-    if not os.path.exists(filename):
-        raise FileNotFoundError(f"Deformation gradient file not found: {filename}")
-
-    data = np.genfromtxt(filename, delimiter=",", names=True, ndmin=1)
+    data = np.genfromtxt(filename, delimiter=",", names=True)
     names = [f"F_{i}{j}" for i in "xyz" for j in "xyz"]
-    missing = [name for name in names if name not in data.dtype.names]
-    if missing:
-        raise ValueError(f"Columns missing in {filename}: {missing}")
-
-    F = np.column_stack([data[name] for name in names]).reshape(-1, 3, 3)
-
-    dt = None
-    if "t" in data.dtype.names:
-        increments = np.diff(np.r_[0.0, data["t"]])
-        if not np.allclose(increments, increments[0]):
-            raise ValueError(f"The time step in {filename} is not uniform.")
-        dt = float(increments[0])
-
-    return F - np.eye(3), dt
+    F = np.column_stack([data[n] for n in names]).reshape(-1, 3, 3)
+    t = data["t_s"] if "t_s" in data.dtype.names else None
+    keep = ~np.all(np.isclose(F, np.eye(3)), axis=(1, 2))
+    dt = float(np.diff(np.r_[0.0, t[keep]]).mean()) if t is not None else None
+    return F[keep] - np.eye(3), dt

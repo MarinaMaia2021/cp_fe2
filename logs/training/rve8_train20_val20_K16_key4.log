@@ -1,0 +1,57 @@
+rve8 K16 key 4: train (20, 295, 6), validation (20, 295, 6), decoder weights [0.0505, 0.0492, 0.0604, 0.0927, 0.0576, 0.064, 0.0171, 0.1085, 0.0505, 0.0492, 0.0604, 0.0927, 0.0576, 0.064, 0.0171, 0.1085]
+Total parameter count: 112
+Epoch 0 training loss 1.8927e-01 validation loss 1.1010e-01 stall 0/40
+Model saved to /root/cp/rve8/models/K16_key4.npy
+Epoch 1 training loss 7.2941e-02 validation loss 4.4586e-02 stall 0/40
+Epoch 2 training loss 4.3454e-02 validation loss 2.6512e-02 stall 0/40
+Epoch 3 training loss 3.1922e-02 validation loss 2.0623e-02 stall 0/40
+Epoch 4 training loss 2.7302e-02 validation loss 1.8537e-02 stall 0/40
+Epoch 5 training loss 2.5150e-02 validation loss 1.7389e-02 stall 0/40
+Epoch 6 training loss 2.2952e-02 validation loss 1.5946e-02 stall 0/40
+Epoch 7 training loss 2.1095e-02 validation loss 1.4698e-02 stall 0/40
+Epoch 8 training loss 1.9168e-02 validation loss 1.3667e-02 stall 0/40
+Epoch 9 training loss 1.7682e-02 validation loss 1.2711e-02 stall 0/40
+Epoch 10 training loss 1.6169e-02 validation loss 1.1854e-02 stall 0/40
+Model saved to /root/cp/rve8/models/K16_key4.npy
+Epoch 20 training loss 7.8413e-03 validation loss 6.4339e-03 stall 0/40
+Model saved to /root/cp/rve8/models/K16_key4.npy
+Epoch 30 training loss 4.6551e-03 validation loss 4.1616e-03 stall 0/40
+Model saved to /root/cp/rve8/models/K16_key4.npy
+Epoch 40 training loss 3.2655e-03 validation loss 3.1367e-03 stall 0/40
+Model saved to /root/cp/rve8/models/K16_key4.npy
+Epoch 50 training loss 2.5414e-03 validation loss 2.5895e-03 stall 0/40
+Model saved to /root/cp/rve8/models/K16_key4.npy
+Epoch 60 training loss 2.1147e-03 validation loss 2.2570e-03 stall 0/40
+Model saved to /root/cp/rve8/models/K16_key4.npy
+Epoch 70 training loss 1.8496e-03 validation loss 1.9909e-03 stall 0/40
+Model saved to /root/cp/rve8/models/K16_key4.npy
+Epoch 80 training loss 1.7286e-03 validation loss 1.9258e-03 stall 0/40
+Model saved to /root/cp/rve8/models/K16_key4.npy
+Epoch 90 training loss 1.6038e-03 validation loss 1.7602e-03 stall 0/40
+Model saved to /root/cp/rve8/models/K16_key4.npy
+Epoch 100 training loss 1.6161e-03 validation loss 1.7458e-03 stall 0/40
+Model saved to /root/cp/rve8/models/K16_key4.npy
+Epoch 110 training loss 1.4635e-03 validation loss 1.6763e-03 stall 0/40
+Model saved to /root/cp/rve8/models/K16_key4.npy
+Epoch 120 training loss 1.4343e-03 validation loss 1.6093e-03 stall 0/40
+Model saved to /root/cp/rve8/models/K16_key4.npy
+Epoch 130 training loss 1.4323e-03 validation loss 1.5179e-03 stall 0/40
+Model saved to /root/cp/rve8/models/K16_key4.npy
+Epoch 140 training loss 1.4067e-03 validation loss 1.4941e-03 stall 0/40
+Model saved to /root/cp/rve8/models/K16_key4.npy
+Epoch 150 training loss 1.3572e-03 validation loss 1.4880e-03 stall 0/40
+Model saved to /root/cp/rve8/models/K16_key4.npy
+Epoch 160 training loss 1.4127e-03 validation loss 1.4720e-03 stall 0/40
+Model saved to /root/cp/rve8/models/K16_key4.npy
+Epoch 170 training loss 1.3914e-03 validation loss 1.3670e-03 stall 0/40
+Model saved to /root/cp/rve8/models/K16_key4.npy
+Epoch 180 training loss 1.9816e-03 validation loss 1.4884e-03 stall 10/40
+Model saved to /root/cp/rve8/models/K16_key4.npy
+Epoch 190 training loss 1.2924e-03 validation loss 1.4399e-03 stall 20/40
+Model saved to /root/cp/rve8/models/K16_key4.npy
+Epoch 200 training loss 1.4222e-03 validation loss 1.3894e-03 stall 30/40
+Model saved to /root/cp/rve8/models/K16_key4.npy
+Epoch 210 training loss 1.3082e-03 validation loss 1.4758e-03 stall 40/40
+Early stopping criterion reached.
+Model saved to /root/cp/rve8/models/K16_key4.npy
+RESULT rve8 K16 key 4: 211 epochs (early stopping) in 1198 s, best validation loss 1.3670e-03

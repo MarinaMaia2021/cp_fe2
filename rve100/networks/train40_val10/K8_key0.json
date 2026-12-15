@@ -1,0 +1,31 @@
+{
+ "rve": "rve100",
+ "k": 8,
+ "key": 0,
+ "study": "train40_val10",
+ "loading": "gp",
+ "data_name": "standard",
+ "n_train": 40,
+ "n_val": 10,
+ "decoder": "fixed",
+ "encoder": "3x3",
+ "lr": 0.001,
+ "batch_size": 2,
+ "interval": 20,
+ "patience": 100,
+ "epochs": 221,
+ "seconds": 396.5,
+ "best_val": 0.0017296723408487416,
+ "stopped": "early stopping",
+ "final_decoder_weights": [
+  0.14217,
+  0.11554,
+  0.12517,
+  0.11719,
+  0.15179,
+  0.1403,
+  0.07557,
+  0.13228
+ ],
+ "pro_file": "rve100_train40_val10_K8_key0.pro"
+}

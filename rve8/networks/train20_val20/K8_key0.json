@@ -1,0 +1,22 @@
+{
+ "rve": "rve8",
+ "k": 8,
+ "key": 0,
+ "study": "train20_val20",
+ "loading": "gp",
+ "data_name": "standard",
+ "n_train": 20,
+ "n_val": 20,
+ "decoder": "fixed",
+ "encoder": "3x3",
+ "lr": 0.001,
+ "batch_size": 2,
+ "interval": 10,
+ "patience": 40,
+ "epochs": 251,
+ "seconds": 734.2,
+ "best_val": 0.0013519619293179137,
+ "stopped": "early stopping",
+ "final_decoder_weights": null,
+ "pro_file": "rve8_train20_val20_K8_key0.pro"
+}

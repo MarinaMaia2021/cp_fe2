@@ -84,16 +84,18 @@ def gp_stretch_history(n_steps, variance, lengthscale=20, seed=1):
     return H
 
 
-def report_step(step, t, dt, F, P, files):
-    """Prints the homogenized state of one step on the screen, and adds a row to each file."""
-    sigma = P @ F.T / np.linalg.det(F)
+def report_step(step, t, dt, F, P, sigma, files):
+    """
+    Prints the homogenized state of one step on the screen, and adds a row to each file.
+    sigma is the volume average of the local Cauchy stresses, as in problem.py.
+    """
     R, U = polar_decomposition(F)
     print(f"Step {step}, t = {t:.6f}, dt = {dt:.6f}\n"
           f"Homogenized deformation gradient F (prescribed):\n{np.array2string(F, precision=8, suppress_small=True)}\n"
           f"Homogenized stretch U:\n{np.array2string(U, precision=8, suppress_small=True)}\n"
           f"Homogenized rotation R:\n{np.array2string(R, precision=8, suppress_small=True)}\n"
           f"Homogenized first Piola-Kirchhoff stress P [MPa]:\n{np.array2string(P, precision=4, suppress_small=True)}\n"
-          f"Homogenized Cauchy stress [MPa]:\n{np.array2string(sigma, precision=4, suppress_small=True)}\n",
+          f"Homogenized Cauchy stress (average of local Cauchy) [MPa]:\n{np.array2string(sigma, precision=4, suppress_small=True)}\n",
           flush=True)
     for symbol, tensor in (("F", F), ("U", U), ("R", R)):
         files[symbol].write(" ".join(f"{value:.10e}" for value in np.r_[tensor.ravel(), sigma.ravel(), dt]) + "\n")
@@ -103,7 +105,7 @@ def report_step(step, t, dt, F, P, files):
 def plot_rve_steps(rve, H_history, w_history, stress_history, component="xx", clim=None, warp=20.0):
     """
     Writes rve_step_XX.png per step: the deformed RVE, with each micro tet coloured by
-    its own local P, not by the homogenized stress. The box marks the undeformed RVE.
+    its own local Cauchy stress, not by the homogenized stress. The box marks the undeformed RVE.
 
     All steps share one colour range, so colours can be compared between them. By
     default it is the minimum and maximum of the whole run. `warp` magnifies the
@@ -116,7 +118,7 @@ def plot_rve_steps(rve, H_history, w_history, stress_history, component="xx", cl
     undeformed = pv.UnstructuredGrid(cells, np.full(n_tets, pv.CellType.TETRA), rve.points)
     limits = list(clim) if clim is not None else [stress_history.min(), stress_history.max()]
 #    limits = list(clim) if clim is not None else list(np.percentile(stress_history, [1, 99]))
-    name = f"Local P_{component} [MPa]"
+    name = f"Local sigma_{component} [MPa]"
 
     for k, (H, w, stress) in enumerate(zip(H_history, w_history, stress_history)):
         deformed = undeformed.copy()
@@ -134,12 +136,38 @@ def plot_rve_steps(rve, H_history, w_history, stress_history, component="xx", cl
         plotter.close()
 
 
-def run(H_history, dt, rve=None, prefix="single_point_gp", component="xx", plot=None):
+def _advance(rve, H_start, H_end, history, w, dw_dH, dt, max_substeps=16):
+    """
+    One increment from H_start to H_end in time dt. If the RVE does not converge, the
+    increment is split into 2, 4, ... max_substeps equal sub-steps of dt / n (same strain
+    change in the same time, so the same strain rate), each starting from the converged
+    state of the previous one. Only the state at the end of the increment is reported.
+    Returns (ok, P, w, history, dw_dH, n).
+    """
+    n = 1
+    while n <= max_substeps:
+        h, ww, dwdH, H_prev, ok = history, w, dw_dH, H_start, True
+        for s in range(1, n + 1):
+            H_s = H_start + s / n * (H_end - H_start)
+            # first-order prediction of the fluctuation from the last converged state
+            w_init = None if ww is None else ww + dwdH @ (H_s - H_prev).ravel()
+            ok, P, _, ww, h = rve.evaluate_homogenized_properties(H_s, h, dt / n, w_init)
+            if not ok:
+                break
+            dwdH, H_prev = rve.dw_dH.copy(), H_s
+        if ok:
+            return True, P, ww, h, dwdH, n
+        n *= 2
+    return False, None, w, history, dw_dH, n // 2
+
+
+def run(H_history, dt, rve=None, prefix="single_point_gp", component="xx", plot=None, max_substeps=16):
     """
     Runs the RVE through H_history and writes the <prefix>_F, _U and _R files. Returns
-    (F, P) per step. `component` is the local stress to plot, such as "xx" or "yz", and
+    (F, P, sigma) per step, with sigma the average of the local Cauchy stresses. `component` is the local stress to plot, such as "xx" or "yz", and
     `plot` holds keyword arguments of plot_rve_steps ({} uses the defaults, None skips
-    the pictures).
+    the pictures). An increment that does not converge is split into up to `max_substeps`
+    sub-steps (see _advance); the reported steps are unchanged.
     """
     rve = rve if rve is not None else Micromodel()
     i, j = ("xyz".index(component[0]), "xyz".index(component[1]))
@@ -151,19 +179,23 @@ def run(H_history, dt, rve=None, prefix="single_point_gp", component="xx", plot=
     for symbol, file in files.items():
         file.write(file_header(symbol))
 
+    n_substeps = []
     for k, H in enumerate(H_history):
-        # First-order prediction of the fluctuation from the last solution
-        w_init = None if w is None else w + dw_dH @ (H - H_last).ravel()
-        ok, P, _, w, history = rve.evaluate_homogenized_properties(H, history, dt, w_init)
+        H_start = np.zeros((3, 3)) if H_last is None else H_last
+        ok, P, w, history, dw_dH_new, n_sub = _advance(rve, H_start, H, history, w, dw_dH, dt, max_substeps)
         if not ok:
-            raise RuntimeError(f"The RVE did not converge at step {k + 1}. Try a smaller amplitude or dt.")
-        H_last, dw_dH = H, rve.dw_dH.copy()
+            raise RuntimeError(f"The RVE did not converge at step {k + 1}, even with {max_substeps} sub-steps. "
+                               f"Try a smaller amplitude or dt.")
+        H_last, dw_dH = H, dw_dH_new
+        n_substeps.append(n_sub)
+        if n_sub > 1:
+            print(f"step {k + 1}: converged with {n_sub} sub-steps of dt/{n_sub}", flush=True)
 
         F = np.eye(3) + H
-        report_step(k + 1, (k + 1) * dt, dt, F, P, files)
-        results.append((F, P.copy()))
+        report_step(k + 1, (k + 1) * dt, dt, F, P, rve.sigma_bar, files)
+        results.append((F, P.copy(), rve.sigma_bar.copy()))
         w_history.append(w.copy())
-        stress_history.append(rve.P[:, i, j].copy())
+        stress_history.append(rve.sigma_local[:, i, j].copy())
 
     for file in files.values():
         file.close()
@@ -186,6 +218,8 @@ if __name__ == "__main__":
     parser.add_argument("--lengthscale", type=float, default=20, help="GP lengthscale, in steps")
     parser.add_argument("--dt", type=float, default=0.01, help="time step (the model is rate-dependent)")
     parser.add_argument("--seed", type=int, default=1, help="seed of the first component")
+    parser.add_argument("--msh", default=None, help="RVE mesh with $Periodicity (default rve/rve100.msh)")
+    parser.add_argument("--tess", default=None, help="Neper .tess with the orientations (default rve/rve100.tess)")
     parser.add_argument("--prefix", default="single_point_gp", help="start of the output file names")
     parser.add_argument("--component", default="xx", help="local stress to plot: xx, xy, ...")
     parser.add_argument("--clim", type=float, nargs=2, default=None, metavar=("LOW", "HIGH"),
@@ -203,5 +237,6 @@ if __name__ == "__main__":
     else:
         H_history = gp_corner_history(args.steps, args.variance, args.lengthscale, args.seed)
 
-    run(H_history, dt, prefix=args.prefix, component=args.component,
+    rve = Micromodel(msh_file=args.msh, tess_file=args.tess)
+    run(H_history, dt, rve=rve, prefix=args.prefix, component=args.component,
         plot=None if args.no_plots else {"clim": args.clim, "warp": args.warp})
