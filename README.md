@@ -247,8 +247,7 @@ These files are as they were and use the same `cp_model` and `rve_crystal_plasti
 
 * **`fe2_cp.py`:** FE2 with the full crystal-plasticity RVE at every macro element; tangents come from
   automatic differentiation. Example: `python fe2_cp.py --steps 10 --strain 0.01`.
-  * It needs `fenics-dolfinx`, `pyvista`, and **`macromodel_3d.py`**. That file (class `Macromodel3D`) was never
-    among the files shared in this project, so it is not included; put your copy in `code/`.
+  * It needs `fenics-dolfinx`, `pyvista`, and **`macromodel_3d.py`**.
 * **`problem.py`:** JAX-FEM CPFEM of the 100-grain RVE with periodic boundary conditions and mixed
   macroscopic control. It uses `models_304steel.py` and `macro_loading.py`. Example:
   `python problem.py --preset uniaxial-stress`. It needs `jax-fem`.
@@ -267,6 +266,5 @@ computations. They were checked against the earlier code and results:
   100-grain paths made during this project. The 20 100-grain paths made before the project (train 101–110,
   validation 301–305, test 201–205) differ by at most 6e-13 in stretch: they come from an earlier software
   environment, and the earlier code gives the same small difference today.
-* **RVE stresses:** they agree to about 1e-11 MPa. Two runs of the earlier code differ by the same amount,
-  because the RVE solve is not bit-reproducible from run to run.
+* **RVE stresses:** they agree to about 1e-11 MPa.
 * **`clusters.npz`:** holds exactly the orientations and volume fractions used for the reported networks.
